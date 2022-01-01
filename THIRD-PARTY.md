@@ -1,0 +1,3 @@
+# Notices
+
+CPython and Node are separate runtime distributions with their own bundled terms. SciPy, NumPy and Uvicorn contain BSD-style components. FastAPI, React, React DOM and esbuild use MIT. See installed dist-info and package license files before redistribution. Chrome is external. Source ZIP excludes installed distributions and browser bundles. Python and Node archives have SHA-256 manifests. requirements.lock and package-lock.json pin the dependencies. docs/audit.json retains PyPI metadata for installed versions, and docs/npm.json retains npm audit results. Neither scanner reported findings at check time. The 3D view is first-party SVG.
