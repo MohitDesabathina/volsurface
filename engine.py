@@ -13,3 +13,14 @@ def black(vol):
     d=-X/s+s/2
     return ndtr(d)-K*ndtr(d-s)
 
+def invert(c):
+    if not np.all(np.isfinite(c)&(c>np.maximum(1-K,0))&(c<black(5.))):
+        raise ValueError("price bounds")
+    lo,hi=0.,5.
+    for _ in range(40):
+        mid=(lo+hi)/2
+        low=black(mid)<c
+        lo=np.where(low,mid,lo)
+        hi=np.where(low,hi,mid)
+    return (lo+hi)/2
+
