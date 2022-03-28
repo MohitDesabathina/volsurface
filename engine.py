@@ -24,3 +24,19 @@ def invert(c):
         hi=np.where(low,hi,mid)
     return (lo+hi)/2
 
+def heston(order=180):
+    # Fourier probabilities under the share and cash measures.
+    u,w=roots_legendre(order)
+    u=(1+u)*120
+    w=w*120
+    def probability(shift):
+        z=u-shift*1j
+        b=1.8+.65*.35*1j*z
+        d=np.sqrt(b*b+.35**2*(z*z+1j*z))
+        g=(b-d)/(b+d)
+        e=np.exp(-d*T[:,None])
+        C=1.8*.04/.35**2*((b-d)*T[:,None]-2*np.log((1-g*e)/(1-g)))
+        D=(b-d)/.35**2*(1-e)/(1-g*e)
+        return .5+((np.exp(C+.05*D)*w/(1j*u))@np.exp(-1j*u[:,None]*X)).real/np.pi
+    return probability(1)-K*probability(0)
+
