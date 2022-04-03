@@ -40,3 +40,7 @@ def heston(order=180):
         return .5+((np.exp(C+.05*D)*w/(1j*u))@np.exp(-1j*u[:,None]*X)).real/np.pi
     return probability(1)-K*probability(0)
 
+def svi(p,t):
+    a,b,r,m,s=p
+    return np.sqrt((a+b*(r*(X-m)+np.hypot(X-m,s)))/t)
+
