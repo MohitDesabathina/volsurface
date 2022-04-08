@@ -44,3 +44,9 @@ def svi(p,t):
     a,b,r,m,s=p
     return np.sqrt((a+b*(r*(X-m)+np.hypot(X-m,s)))/t)
 
+def ssvi(p):
+    rho,eta,gamma=p[:3]
+    theta=np.cumsum(p[3:])[:,None]
+    z=eta*theta**(-gamma)*X
+    return np.sqrt(.5*theta*(1+rho*z+np.sqrt((z+rho)**2+1-rho*rho))/T[:,None])
+
