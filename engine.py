@@ -50,3 +50,10 @@ def ssvi(p):
     z=eta*theta**(-gamma)*X
     return np.sqrt(.5*theta*(1+rho*z+np.sqrt((z+rho)**2+1-rho*rho))/T[:,None])
 
+def sabr(p,t):
+    # Hagan lognormal approximation, beta = 1.
+    a,r,v=p
+    z=-v*X/a
+    chi=np.log((np.sqrt(1-2*r*z+z*z)+z-r)/(1-r))
+    return a*np.divide(z,chi,out=np.ones_like(z),where=abs(z)>1e-8)*(1+t*(r*v*a/4+(2-3*r*r)*v*v/24))
+
