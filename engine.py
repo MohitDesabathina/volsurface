@@ -57,3 +57,15 @@ def sabr(p,t):
     chi=np.log((np.sqrt(1-2*r*z+z*z)+z-r)/(1-r))
     return a*np.divide(z,chi,out=np.ones_like(z),where=abs(z)>1e-8)*(1+t*(r*v*a/4+(2-3*r*r)*v*v/24))
 
+def fit(f,y,keep,p,lo,hi):
+    def residual(a):
+        diff=(f(a)[...,keep]-y[...,keep]).ravel()
+        # Weak regularization resolves near-equivalent raw SVI wing parameters.
+        if len(a)==5:
+            return np.r_[diff,.001*(a-p)]
+        return diff
+    res=least_squares(residual,p,bounds=(lo,hi),max_nfev=1200,x_scale="jac")
+    if not res.success:
+        raise ValueError("fit failed")
+    return f(res.x)
+
