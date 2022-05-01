@@ -69,3 +69,33 @@ def fit(f,y,keep,p,lo,hi):
         raise ValueError("fit failed")
     return f(res.x)
 
+def diagnostics(vol):
+    vol=np.asarray(vol,dtype=float)
+    if vol.shape!=(len(T),len(K)) or not np.isfinite(vol).all() or np.any(vol<=0):
+        raise ValueError("Expected positive finite volatility on every grid node")
+    calls=black(vol)
+    slopes=np.diff(calls)/np.diff(K)
+    convexity=np.diff(slopes)
+    butterfly=convexity < -1e-10
+    W=T[:,None]*vol**2
+    dt=np.diff(W,axis=0)/np.diff(T)[:,None]
+    slope=np.gradient(W,X,axis=1,edge_order=2)
+    curvature=np.gradient(slope,X,axis=1,edge_order=2)
+    density=(1-X*slope/(2*W))**2-.25*(.25+1/W)*slope**2+.5*curvature
+    speed=np.gradient(W,T,axis=0)
+    def values(a):
+        return [[float(np.sqrt(v)) if v>=0 and np.isfinite(v) else None for v in row] for row in a]
+    local=np.divide(speed,density,out=np.full_like(W,np.nan),where=density>1e-9)
+    local[[0,-1]]=np.nan
+    local[:,[0,-1]]=np.nan
+    flags=[]
+    for name,grid,offset in (("Butterfly",convexity,1),("Calendar",dt,0),
+                              ("Increasing call",-slopes,0),("Slope below −1",slopes+1,0)):
+        for i,j in np.argwhere(grid < -1e-10):
+            flags.append(dict(kind=name,start=float(T[i]),end=float(T[i+int(name=="Calendar")]),
+                strike=float(K[j+offset]),left=float(K[j]),
+                right=float(K[j+(0 if name=="Calendar" else 1+offset)]),margin=float(grid[i,j])))
+    return dict(flags=flags,butterfly=int(butterfly.sum()),calendar=int((dt < -1e-10).sum()),
+                local=values(local),forward=values(dt))
+
+
