@@ -99,3 +99,9 @@ def diagnostics(vol):
                 local=values(local),forward=values(dt))
 
 
+@lru_cache(maxsize=1)
+def reference_grid():
+    grid=invert(heston())
+    grid.setflags(write=False)
+    return grid
+
