@@ -105,3 +105,27 @@ def reference_grid():
     grid.setflags(write=False)
     return grid
 
+def analyze(seed=15,noise=10,trim=2):
+    if not isinstance(trim,int) or not 0<=trim<=5 or not 0<=noise<=25:
+        raise ValueError("Invalid noise or trim")
+    truth=reference_grid()
+    obs=truth+np.random.default_rng(seed).normal(size=truth.shape)*noise/10000
+    keep=np.abs(np.arange(21)-10)<=10-trim
+    def slices(fn,p,lo,hi):
+        return np.array([fit(lambda a:fn(a,t),y,keep,p,lo,hi) for t,y in zip(T,obs)])
+    models={
+        "SSVI":fit(ssvi,obs,keep,[-.5,1,.4,*np.diff(np.r_[0,T*.04])],
+                   [-.98,.01,.01]+[1e-6]*6,[.98,5,.9]+[.3]*6),
+        "SVI":slices(svi,[.004,.05,-.5,0,.15],[0,.001,-.99,-1,.005],[.5,3,.99,1,2]),
+        "SABR":slices(sabr,[.2,-.6,.5],[.05,-.95,.01],[.5,.95,1.5])}
+    def score(v):
+        errors=1e4*(v-truth)
+        def rmse(mask):
+            return float(np.sqrt(np.mean(errors[:,mask]**2))) if mask.any() else None
+        i,j=np.unravel_index(np.abs(errors).argmax(),errors.shape)
+        return dict(vol=v.tolist(),fit=float(np.mean((v[:,keep]-obs[:,keep])**2)**.5*1e4),
+            wing=rmse(~keep),interior=rmse(keep),
+            worst=dict(year=float(T[i]),strike=float(K[j]),error=float(errors[i,j]),held=bool(not keep[j])),
+            error=float(np.mean((v-truth)**2)**.5*1e4),**diagnostics(v))
+    return dict(times=T.tolist(),strikes=K.tolist(),quotes=int(keep.sum()*6),
+                truth=truth.tolist(),models={name:score(v) for name,v in models.items()})
