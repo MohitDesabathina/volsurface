@@ -7,3 +7,11 @@ def test_fourier():
     assert (np.diff(prices)<0).all()
     np.testing.assert_allclose(black(invert(prices)),prices,atol=1e-11)
 
+def test_inversion():
+    calls=black(.2)
+    assert calls[3,10]==pytest.approx(.07965567455)
+    assert np.max(abs(invert(calls)-.2))<1e-9
+    for bad in [np.nan,0.,1.,-.01]:
+        with pytest.raises(ValueError):
+            invert(np.full_like(calls,bad))
+
