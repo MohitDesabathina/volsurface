@@ -15,3 +15,13 @@ def test_inversion():
         with pytest.raises(ValueError):
             invert(np.full_like(calls,bad))
 
+def test_dupire_and_flags():
+    vol=np.full((6,21),.2)
+    d=diagnostics(vol)
+    assert d['local'][3][10]==pytest.approx(.2)
+    assert np.allclose(d['forward'],.2)
+    assert d['butterfly']==d['calendar']==0
+    vol[2,10]=.7
+    d=diagnostics(vol)
+    assert d['calendar'] and d['butterfly'] and d['forward'][2][10] is None
+
