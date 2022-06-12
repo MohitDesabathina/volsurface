@@ -25,3 +25,21 @@ def test_dupire_and_flags():
     d=diagnostics(vol)
     assert d['calendar'] and d['butterfly'] and d['forward'][2][10] is None
 
+def test_wings_and_locations():
+    for trim in (0,4):
+        out=analyze(trim=trim)
+        for m in out["models"].values():
+            assert (m["wing"] is None)==(trim==0)
+            assert m["error"]**2==pytest.approx(((21-2*trim)*m["interior"]**2+2*trim*(m["wing"] or 0)**2)/21)
+            assert abs(m["worst"]["error"])>=m["error"]
+    v=np.full((6,21),.2)
+    assert not diagnostics(v)["flags"]
+    v[2,10]=.7
+    flags=diagnostics(v)["flags"]
+    assert any(r["kind"]=="Butterfly" and r["strike"]==1 and r["start"]==T[2] for r in flags)
+    assert any(r["kind"]=="Calendar" and r["strike"]==1 and r["end"]==T[3] for r in flags)
+    v[0,0]=np.nan
+    with pytest.raises(ValueError):
+        diagnostics(v)
+
+
