@@ -43,3 +43,12 @@ def test_wings_and_locations():
         diagnostics(v)
 
 
+def test_sparse():
+    a=analyze(noise=0,trim=0)
+    b=analyze(noise=25,trim=5)
+    assert a['truth']==b['truth'] and b['quotes']==66
+    for name,m in a['models'].items():
+        assert m['error']<100
+        assert 0<b['models'][name]['error']<500
+        assert np.min(m['vol'])>0
+
