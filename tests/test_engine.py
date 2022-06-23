@@ -52,3 +52,6 @@ def test_sparse():
         assert 0<b['models'][name]['error']<500
         assert np.min(m['vol'])>0
 
+def test_sabr_limit():
+    assert sabr([.2,0,0],1)[10]==pytest.approx(.2)
+    assert np.allclose(sabr([.2,0,0],1),.2)
