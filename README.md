@@ -1,4 +1,8 @@
-# volsurface
+# VolSurface
+
+Fit volatility smiles to a synthetic Heston grid. Withhold the outer strikes and compare their errors with the errors on fitted strikes to see how well the curve extrapolates.
+
+[Implementation](engine.py) · [Tests](tests/test_engine.py) · [Specification](SPEC.md) · [Screenshot](docs/light.png)
 
 Wing validation separates RMSE on retained strikes from RMSE on omitted wings, both
 against the synthetic Heston grid. Zero trimming gives no withheld score. The signed
@@ -19,3 +23,7 @@ Only save synthetic settings. Settings live in .runtime/scenario.db. Keep the lo
 Calculate or save a seed, standard deviation in volatility basis points and number of quotes hidden at each edge. Switch models and rotate the orthographic 3D mesh. Expand the table for exact fitted values. Prices come from normalized Fourier inversion with mean reversion 1.8, long variance .04, initial variance .05, correlation −.65 and vol of variance .35. Noise is applied after IV inversion. No market data.
 
 Raw SVI has a small parameter penalty (0.001 times displacement in the least-squares residual). SSVI shares correlation and power-law shape across maturities. SABR fixes beta at one. Inspect strike convexity and total variance before interpreting the finite-difference Dupire output. The last column uses variance differences to the next quoted expiry.
+
+## Project history
+
+Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.

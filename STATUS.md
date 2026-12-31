@@ -1,3 +1,5 @@
+> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+
 # 15 · Building
 
 Read approval row and portfolio. Checked for an existing project and completed the design self-review. Reusing platform tooling with isolated caches.
