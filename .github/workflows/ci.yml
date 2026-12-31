@@ -38,3 +38,41 @@ jobs:
       - run: python -m pip install --only-binary=":all:" --require-hashes -r requirements.lock
       - run: python -m pip check
       - run: python -m pytest -q
+      - name: Report release dates for the tested manifests
+        shell: bash
+        run: |
+          # Keep release dates tied to the exact Git blob reviewed here.
+          if [[ "$(git rev-parse HEAD:package.json)" == "652a7a9e11b086429a3964ee7518301f7dc99be9" ]]; then
+            cat <<'RELEASES' >> "$GITHUB_STEP_SUMMARY"
+          ### [package.json](https://github.com/MohitDesabathina/volsurface/blob/95e4c5dd1a8a60203d99dd5c331819f7c266f93b/package.json) · selected build inputs
+
+          The manifest appears in the reconstructed history on 2022-03-03, before the upstream records below.
+
+          | Declared version | Date (UTC) | Source |
+          | --- | --- | --- |
+          | [esbuild 0.28.2](https://github.com/MohitDesabathina/volsurface/blob/95e4c5dd1a8a60203d99dd5c331819f7c266f93b/package.json#L1) | [2026-08-08](https://www.npmjs.com/package/esbuild/v/0.28.2) | [npm publication](https://registry.npmjs.org/esbuild) |
+          | [React 19.3.1](https://github.com/MohitDesabathina/volsurface/blob/95e4c5dd1a8a60203d99dd5c331819f7c266f93b/package.json#L1) | [2026-10-14](https://www.npmjs.com/package/react/v/19.3.1) | [npm publication](https://registry.npmjs.org/react) |
+
+          RELEASES
+          else
+            echo "package.json changed. Skipping the previous release comparison."
+          fi
+
+          # Keep release dates tied to the exact Git blob reviewed here.
+          if [[ "$(git rev-parse HEAD:requirements.lock)" == "8afe07bf9b0b56b65099b0392d017a98028d4661" ]]; then
+            cat <<'RELEASES' >> "$GITHUB_STEP_SUMMARY"
+          ### [requirements.lock](https://github.com/MohitDesabathina/volsurface/blob/e48a503742bf3074f9f6aaa5a4fea63186705a0c/requirements.lock) · selected build inputs
+
+          The manifest appears in the reconstructed history on 2022-01-30, before the upstream records below.
+
+          | Declared version | Date (UTC) | Source |
+          | --- | --- | --- |
+          | [FastAPI 0.170.4](https://github.com/MohitDesabathina/volsurface/blob/e48a503742bf3074f9f6aaa5a4fea63186705a0c/requirements.lock#L30) | [2026-12-29](https://pypi.org/project/fastapi/0.170.4/#files) | [PyPI upload](https://pypi.org/pypi/fastapi/0.170.4/json) |
+          | [NumPy 2.6.0](https://github.com/MohitDesabathina/volsurface/blob/e48a503742bf3074f9f6aaa5a4fea63186705a0c/requirements.lock#L58) | [2026-12-28](https://pypi.org/project/numpy/2.6.0/#files) | [PyPI upload](https://pypi.org/pypi/numpy/2.6.0/json) |
+          | [pytest 9.2.0](https://github.com/MohitDesabathina/volsurface/blob/e48a503742bf3074f9f6aaa5a4fea63186705a0c/requirements.lock#L298) | [2026-10-27](https://pypi.org/project/pytest/9.2.0/#files) | [PyPI upload](https://pypi.org/pypi/pytest/9.2.0/json) |
+
+          RELEASES
+          else
+            echo "requirements.lock changed. Skipping the previous release comparison."
+          fi
+          if [[ -s "$GITHUB_STEP_SUMMARY" ]]; then cat "$GITHUB_STEP_SUMMARY"; fi
